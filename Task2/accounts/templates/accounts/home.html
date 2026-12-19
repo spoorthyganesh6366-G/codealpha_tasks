@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Social Media Platform</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #dbeafe, #eff6ff, #e0e7ff);
+            margin: 0;
+            padding: 30px 15px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d4ed8;
+            font-size: 36px;
+        }
+
+        .welcome {
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .logout {
+            display: block;
+            text-align: center;
+            margin: 15px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 14px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+        }
+
+        textarea, input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 90px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        .post-user {
+            color: #2563eb;
+        }
+
+        .post-date {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .comments {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>Social Media Platform</h1>
+
+    <p class="welcome">Welcome, {{ request.user.username }}!</p>
+    <a class="logout" href="{% url 'logout' %}">Logout</a>
+
+    <div class="card">
+        <h2>Create a Post</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <textarea name="content" placeholder="What's on your mind?" required></textarea>
+            <button type="submit">Share Post</button>
+        </form>
+    </div>
+
+    <h2>Recent Posts</h2>
+
+    {% for post in posts %}
+        <div class="card">
+            <h3 class="post-user">{{ post.user.username }}</h3>
+            <p>{{ post.content }}</p>
+            <small class="post-date">{{ post.created_at }}</small>
+
+            <hr>
+
+            <form method="POST" action="{% url 'like_post' post.id %}">
+                {% csrf_token %}
+                <button type="submit">Like ({{ post.likes.count }})</button>
+            </form>
+            {% if post.user == request.user %}
+            <form method="POST" action="{% url 'delete_post' post.id %}">
+                {% csrf_token %}
+                <button type="submit" style="background:#dc2626;">Delete Post</button>
+            </form>
+            {% endif %}
+
+            <div class="comments">
+                <h3>Comments</h3>
+
+                {% for comment in post.comments.all %}
+                    <p><strong>{{ comment.user.username }}:</strong> {{ comment.text }}</p>
+                {% empty %}
+                    <p>No comments yet.</p>
+                {% endfor %}
+
+                <form method="POST" action="{% url 'add_comment' post.id %}">
+                    {% csrf_token %}
+                    <input type="text" name="text" placeholder="Write a comment..." required>
+                    <button type="submit">Comment</button>
+                </form>
+            </div>
+        </div>
+    {% empty %}
+        <div class="card">
+            <p>No posts yet.</p>
+        </div>
+    {% endfor %}
+
+</div>
+</body>
+</html>
+
